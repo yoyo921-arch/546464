@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>密碼鍵盤</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f1f5f9;
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+      color: #172033;
+    }
+
+    .panel {
+      width: min(100%, 360px);
+      padding: 28px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 16px 48px rgb(15 23 42 / 12%);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+    }
+
+    .hint {
+      margin: 0 0 20px;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    #password {
+      width: 100%;
+      height: 54px;
+      margin-bottom: 16px;
+      padding: 0 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 1.4rem;
+      letter-spacing: 0.35em;
+      text-align: center;
+    }
+
+    #password:focus {
+      outline: none;
+      border-color: #4f46e5;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      min-height: 54px;
+      border: 0;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: #312e81;
+      font: inherit;
+      font-size: 1.2rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 120ms, transform 120ms;
+    }
+
+    button:hover {
+      background: #dfe4ff;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.action {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.95rem;
+    }
+
+    button.submit {
+      background: #4f46e5;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    button.submit:hover {
+      background: #4338ca;
+    }
+
+    #message {
+      min-height: 24px;
+      margin: 16px 0 0;
+      font-weight: 600;
+    }
+
+    #message.error {
+      color: #dc2626;
+    }
+
+    #message.success {
+      color: #15803d;
+    }
+
+    #message a {
+      color: #15803d;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>請輸入密碼</h1>
+    <p class="hint">可使用實體鍵盤，或點選下方數字鍵盤</p>
+
+    <form id="loginForm">
+      <input
+        id="password"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="10"
+        aria-label="輸入密碼"
+        autofocus
+      />
+
+      <div class="keypad" aria-label="螢幕數字鍵盤">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" class="action" id="clearButton">清除</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" class="action" id="backspaceButton">⌫</button>
+        <button type="submit" class="submit" style="grid-column: 1 / -1;">
+          確認
+        </button>
+      </div>
+    </form>
+
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const correctPassword = "1234567890";
+    const passwordInput = document.getElementById("password");
+    const loginForm = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "";
+    }
+
+    document.querySelectorAll("[data-digit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (passwordInput.value.length < 10) {
+          passwordInput.value += button.dataset.digit;
+          clearMessage();
+        }
+        passwordInput.focus();
+      });
+    });
+
+    document.getElementById("clearButton").addEventListener("click", () => {
+      passwordInput.value = "";
+      clearMessage();
+      passwordInput.focus();
+    });
+
+    document.getElementById("backspaceButton").addEventListener("click", () => {
+      passwordInput.value = passwordInput.value.slice(0, -1);
+      clearMessage();
+      passwordInput.focus();
+    });
+
+    passwordInput.addEventListener("input", () => {
+      passwordInput.value = passwordInput.value.replace(/\D/g, "").slice(0, 10);
+      clearMessage();
+    });
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventEvent();
+
+      if (passwordInput.value === correctPassword) {
+        message.className = "success";
+        message.innerHTML =
+          '密碼正確，已解鎖！<br><a href="https://yoyo921-arch.github.io/my-first-website/" target="_blank" rel="noopener noreferrer">前往遊戲網站</a>';
+      } else {
+        message.textContent = "密碼錯誤，請再試一次。";
+        message.className = "error";
+      }
+    });
+  </script>
+</body>
+</html>
